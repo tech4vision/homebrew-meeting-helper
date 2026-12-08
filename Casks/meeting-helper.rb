@@ -4,8 +4,7 @@ cask "meeting-helper" do
   version "7.62.1"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
-  url "https://github.com/tech4vision/meeting-helper/releases/download/v#{version}/Meeting-Helper-#{version}.dmg",
-      verified: "github.com/tech4vision/meeting-helper/"
+  url "https://github.com/tech4vision/meeting-helper/releases/download/v#{version}/Meeting-Helper-#{version}.dmg"
   name "Meeting Helper"
   desc "AI meeting copilot with a local knowledge base"
   homepage "https://github.com/tech4vision/meeting-helper"
@@ -18,7 +17,7 @@ cask "meeting-helper" do
   end
 
   auto_updates false
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Meeting Helper.app"
 
