@@ -7,6 +7,13 @@ brew tap tech4vision/meeting-helper
 brew install --cask meeting-helper
 ```
 
+Recent Homebrew versions guard casks from third-party taps. If you see
+"Refusing to load cask ... from untrusted tap", trust it once:
+
+```sh
+brew trust tech4vision/meeting-helper
+```
+
 Upgrade to the latest release:
 
 ```sh
