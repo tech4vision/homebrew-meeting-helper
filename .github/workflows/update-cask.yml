@@ -1,0 +1,61 @@
+name: Update cask from latest release
+
+# Keeps Casks/meeting-helper.rb pointed at the newest published Meeting Helper
+# release. Runs daily, on manual dispatch, and when the app repo signals a new
+# release (repository_dispatch type "release-published"). Uses the tap's own
+# GITHUB_TOKEN; no cross-repo secret needed.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [release-published]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump cask to the latest release DMG
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REPO="tech4vision/meeting-helper"
+          CASK="Casks/meeting-helper.rb"
+
+          TAG="$(gh release view --repo "$REPO" --json tagName -q .tagName)"
+          VERSION="${TAG#v}"
+          CURRENT="$(sed -n 's/^  version "\(.*\)"/\1/p' "$CASK")"
+          if [ "$VERSION" = "$CURRENT" ]; then
+            echo "Cask already at $VERSION; nothing to do."
+            exit 0
+          fi
+
+          ASSET="Meeting-Helper-${VERSION}.dmg"
+          if ! gh release view "$TAG" --repo "$REPO" --json assets -q '.assets[].name' \
+               | grep -qx "$ASSET"; then
+            echo "Release $TAG has no $ASSET yet; skipping until the DMG is attached."
+            exit 0
+          fi
+
+          URL="https://github.com/${REPO}/releases/download/${TAG}/${ASSET}"
+          curl -fsSL -o /tmp/mh.dmg "$URL"
+          SHA="$(shasum -a 256 /tmp/mh.dmg | cut -d' ' -f1)"
+
+          sed -i "s/^  version \".*\"/  version \"${VERSION}\"/" "$CASK"
+          sed -i "s/^  sha256 \".*\"/  sha256 \"${SHA}\"/" "$CASK"
+
+          if git diff --quiet; then
+            echo "No cask change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$CASK"
+          git commit -m "meeting-helper ${VERSION}"
+          git push
