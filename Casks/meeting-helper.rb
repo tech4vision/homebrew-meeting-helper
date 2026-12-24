@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 cask "meeting-helper" do
-  version "7.68.1"
-  sha256 "968cee637a4f0841069e247c456b24199375178b1123d0a7c3b802a4d1543e7e"
+  version "7.68.2"
+  sha256 "43740054d20318bcb01bfabfd79e72ed65c36f85fd3ec2eaaf74fee28d160cfa"
 
   url "https://github.com/tech4vision/homebrew-meeting-helper/releases/download/v#{version}/Meeting-Helper-#{version}.dmg"
   name "Meeting Helper"
