@@ -23,7 +23,7 @@ cask "meeting-helper" do
 
   uninstall quit:   "local.meetinghelper.app",
             signal: ["TERM", "local.meetinghelper.app"],
-            delete: "~/Applications/MeetingHelperCapture.app"
+            trash:  "~/Applications/MeetingHelperCapture.app"
 
   # Leaves user config/recordings in place on uninstall; `brew uninstall --zap`
   # removes everything below.
